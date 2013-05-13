@@ -1,0 +1,54 @@
+mach supports simple HTTP session management with several alternatives for storing session data. In order to use sessions in your app, use the `mach.session` middleware. When you do, the request object will have a `session` property that references a plain object of data stored in the session. Every subsequent request that uses that session shares the same data.
+
+For example, every the app below uses the `counter` session property to keep track of the number of requests that have been made in a session.
+
+```js
+var app = mach.stack();
+
+app.use(mach.session, {
+  secret: 'my session secret'
+});
+
+app.run(function (request) {
+  var session = request.session;
+
+  if (!session.counter) session.counter = 0;
+  session.counter += 1;
+
+  return 200;
+});
+
+mach.serve(app);
+```
+
+Note: The `session` object is serialized using `JSON.stringify` and deserialized using `JSON.parse`, so keep that in mind when storing properties in the session. Also, mach may use session properties whose names begin with an underscore (e.g. `_id` and `_expiry`), so you should avoid using them.
+
+### Configuration
+
+`mach.session` works by storing a tiny bit of data in a session cookie. The following options may be used to configure the session cookie:
+
+  - `name` The name of the cookie
+  - `path` The cookie path
+  - `domain` The cookie domain
+  - `secure` Set true to only send the cookie over HTTPS
+  - `httpOnly` Set false to enable access to the session cookie using JavaScript on the client
+
+In addition to these, you can use the `store` option to control how `mach.session` will actually store session data. The value of the `store` option should be an instance of a subclass of `mach.session.Store`. Currently, mach ships with the following session stores:
+
+  - Redis (using `mach.session.RedisStore`)
+  - HTTP Cookies (using `mach.session.CookieStore`)
+  - In-process memory (using `mach.session.MemoryStore`)
+
+By default, `mach.session` uses a new instance of `mach.session.CookieStore`.
+
+### Session Storage
+
+The session store is the object that is responsible for serializing/deserializing the session object. When a new request is received, `mach.session` retrieves the value of the session cookie and passes it to the session store to retrieve the actual session, which it stores in the `session` property of the request. On the way back upstream, it uses the session store to serialize the session into a value that it puts back into the session cookie. So `mach.session` really just serves as a broker that coordinates between the request and the session store.
+
+Each storage strategy has pros and cons.
+
+`mach.session.MemoryStore` is the fastest store because it stores session data in the memory of the same process as the server. The only piece of data that is stored in the session cookie is an id that is used to retrieve the session when a new request is received, so the cookie size is always very small which reduces latency. It's also the least useful because it isn't able to scale beyond a single process. It can, however, be useful in development and testing scenarios.
+
+`mach.session.CookieStore` stores session data *in the actual session cookie*. For this reason **you must use a session secret** when using this store. Otherwise there will be no way to verify that the client has not tampered with the session. This store scales very well because cookies are sent from the client on every request so the server doesn't actually need to keep session data around. It also has pretty good performance because it only needs to deserialize data from the session cookie instead of retrieving it from a database. However, you are limited to storing 4k of data in a single cookie which could be a problem if you have a lot of session data. Also, sending cookies with every request [introduces some additional latency](http://yuiblog.com/blog/2007/03/01/performance-research-part-3/) which could also be a significant problem with large sessions.
+
+`mach.session.RedisStore` uses [Redis](http://redis.io) to store session data. Like `mach.session.MemoryStore`, this store keeps request latency down by storing only a session id in the cookie. It then uses this id to retrieve the actual session data from Redis when a new request is received. Overall, this strategy makes good tradeoffs and is recommended for most production scenarios, especially if you're already using Redis elsewhere in your stack.
