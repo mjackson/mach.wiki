@@ -1,9 +1,9 @@
-mach is a fast, [promise](http://promises-aplus.github.io/promises-spec/)-based HTTP server for [node.js](http://nodejs.org). It includes a rich set of utilities for creating HTTP applications that are simple and easy to reason about, while still operating in a fully asynchronous and non-blocking environment.
+mach is a fast, [promise](http://promises-aplus.github.io/promises-spec/)-based HTTP server for [node.js](http://nodejs.org). It includes a rich set of utilities for creating HTTP applications that are easy to reason about, while still operating in a fully asynchronous and non-blocking environment.
 
 The basic unit in mach is an *application* (or app for short), which is simply a function with the following requirements:
 
-  - It takes one argument, the request
-  - It returns the response, or a promise for the response
+  - It takes one argument, a request
+  - It returns a [response](#responses), or a promise for a response
 
 The "hello world" application in mach looks like this:
 
@@ -13,7 +13,9 @@ function (request) {
 }
 ```
 
-You can serve this app using `mach.serve`, which takes an app as its first argument and any server options as the second. In this case, we use the number `3000` to designate the TCP port we want to bind to.
+When you think about it, servers themselves are like functions in a very fundamental way: given a set of inputs, they produce an output. Applications in mach are designed to reflect this simple and powerful principle.
+
+You can serve the app above using `mach.serve`, which takes an app as its first argument and any server options as the second. In this case, we use the number `3000` to designate the TCP port we want to bind to.
 
 ```js
 function app(request) {
