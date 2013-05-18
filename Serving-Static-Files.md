@@ -1,0 +1,1 @@
+TODO: Show how `mach.file` can be used to serve a directory of static files, including support for multiple "root" index files, `Last-Modified`, and `ETag`.
