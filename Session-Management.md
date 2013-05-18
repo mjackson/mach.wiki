@@ -43,9 +43,9 @@ If you don't specify a session store to use `mach.session` uses a new instance o
 
 ### Session Storage
 
-The session store is the object that is responsible for serializing/deserializing the session object. When a new request is received, `mach.session` retrieves the value of the session cookie and passes it to the session store to retrieve the actual session, which it stores in the `session` property of the request. On the way back upstream, it uses the session store to serialize the session into a value that it puts back into the session cookie. So `mach.session` really just serves as a broker that coordinates between the request and the session store.
+The session store is the object that is responsible for serializing/deserializing the session object. `mach.session` really just serves as a broker that coordinates between the request and the session store. When a new request is received, `mach.session` retrieves the value of the session cookie and passes it to the session store to retrieve the actual session object, which it stores in the `session` property of the request. On the way back upstream, it uses the session store to serialize the session into an opaque value that it puts back into the session cookie.
 
-Each storage strategy has pros and cons.
+Each storage strategy has pros and cons and each may be useful in a certain scenario.
 
 `mach.session.MemoryStore` is the fastest store because it stores session data in the memory of the same process as the server. The only piece of data that is stored in the session cookie is an id that is used to retrieve the session when a new request is received, so the cookie size is always very small which reduces latency. It's also the least useful because it isn't able to scale beyond a single process. It can, however, be useful in development and testing scenarios.
 
