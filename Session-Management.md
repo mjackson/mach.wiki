@@ -35,11 +35,11 @@ Note: The `session` object is serialized using `JSON.stringify` and deserialized
 
 In addition to these, you can use the `store` option to control how `mach.session` will actually store session data. The value of the `store` option should be an instance of a subclass of `mach.session.Store`. Currently, mach ships with the following session stores:
 
-  - Redis (using `mach.session.RedisStore`)
-  - HTTP Cookies (using `mach.session.CookieStore`)
-  - In-process memory (using `mach.session.MemoryStore`)
+  - `mach.session.RedisStore` (stores session data in Redis)
+  - `mach.session.CookieStore` (stores session data in HTTP cookies)
+  - `mach.session.MemoryStore` (stores session data in memory)
 
-By default, `mach.session` uses a new instance of `mach.session.CookieStore`.
+If you don't specify a session store to use `mach.session` uses a new instance of `mach.session.CookieStore` by default.
 
 ### Session Storage
 
