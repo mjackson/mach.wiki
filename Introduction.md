@@ -59,32 +59,29 @@ function app(request) {
 }
 ```
 
-mach supports fully asynchronous operation through the use of [promises](http://promises-aplus.github.io/promises-spec/). This means that if you need to do some I/O before you can generate the response (e.g. a database call) you can simply return a promise for a response value instead of the actual value. This could look something like this:
+In addition to the synchronous style shown above, mach supports fully asynchronous generation of responses through the use of [promises](http://promises-aplus.github.io/promises-spec/). This means that if you need to do some I/O before you can generate the response (e.g. a database call) you can simply return a promise for a response value instead of the actual value. This could look something like this:
 
 ```js
 function app(request) {
   return query('SELECT * FROM users WHERE username=?', 'mjackson').then(function (user) {
+    // Return a welcome message as the response.
     return 'Hello ' + user.name + '!';
   });
 }
 ```
 
-One of the really beautiful things about relying on promises for asynchronous operations is that we get error propagation all the way up the stack. This pattern gives mach the ability to keep the server running no matter where you may throw in your promise chain. In the following example, if any one of the promises in the chain is rejected (i.e. "throws") the error will be handled gracefully by mach.
+One of the really beautiful things about relying on promises for asynchronous operations is that we get error propagation all the way up the stack. This pattern gives mach the ability to gracefully handle errors that occur at arbitrarily deep places in the asynchronous call sequence. In the following example, if either `getUser` or `getTweetsFor` are rejected or `renderTimeline` throws the error will be handled gracefully by mach.
 
 ```js
 function app(request) {
   return getUser('mjackson').then(function (user) {
     return getTweetsFor(user).then(function (tweets) {
-      try {
-        return renderTimeline(tweets);
-      } catch (err) {
-        throw new Error('Error rendering timeline: ' + err);
-      }
+      return renderTimeline(tweets);
     });
   });
 }
 ```
 
-In cases where mach does need to "catch" errors it simply issues a `500 Internal Server Error` response and logs the error to the request's error stream. Obviously this shouldn't be acceptable normal operation for your server. This is just to demonstrate that at least we're able to prevent the entire process from crashing when errors are thrown from arbitrarily deep nested asynchronous operations.
+In cases where mach does need to "catch" errors it simply issues a `500 Internal Server Error` response and logs the error to the request's error stream. Obviously this shouldn't be the acceptable normal operation for your server, but it does demonstrate mach's ability to gracefully recover when errors are thrown from arbitrarily deeply nested asynchronous operations.
 
-For more info about composing applications together to handle more complex tasks, check out the section on [middleware](Middleware).
+Now that you know the basics of building applications in mach, check out the section on [middleware](Middleware) to learn how applications can be composed together to perform more complex tasks.
