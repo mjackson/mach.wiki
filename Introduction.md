@@ -71,7 +71,7 @@ function app(request) {
 }
 ```
 
-One of the really beautiful things about relying on promises for asynchronous operations is that we get error propagation. This pattern gives mach the ability to keep the server running no matter where you throw in your promise chain. In the following example, if any one of the promises in the chain is rejected the error will be handled gracefully by mach.
+One of the really beautiful things about relying on promises for asynchronous operations is that we get error propagation all the way up the stack. This pattern gives mach the ability to keep the server running no matter where you may throw in your promise chain. In the following example, if any one of the promises in the chain is rejected (i.e. "throws") the error will be handled gracefully by mach.
 
 ```js
 function app(request) {
