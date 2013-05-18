@@ -20,7 +20,7 @@ function middleware(request) {
 }
 ```
 
-Now, because of the way that mach [coerces response values](Introduction#responses) we actually use `request.call(app)` instead of `app(request)`, but you get the idea. Because the middleware itself is responsible for calling the app, it can do one (or all) of the following:
+Now, because of the way that mach [handles response values](Introduction#responses) we actually use `request.call(app)` instead of `app(request)`, but it basically does the same thing. Because the middleware itself is responsible for calling the app, it can do one (or all) of the following:
 
   - Modify the request before passing it to the app
   - Modify the response before returning it
@@ -30,9 +30,9 @@ For example, a very basic logging middleware in mach might look like this:
 
 ```js
 function logger(request) {
-  var now = new Date;
+  var date = new Date;
   return request.call(app).then(function (response) {
-    console.log('[%s] %s %s %s', now, request.method, request.path, response.status);
+    console.log('[%s] %s %s %s', date, request.method, request.path, response.status);
     return response;
   });
 }
@@ -40,11 +40,11 @@ function logger(request) {
 
 This middleware records the date when it first sees the request and then uses data from the request and the response to create a meaningful log entry after the response is received from the app.
 
-Note: It is very common when talking about middleware to use the terms **upstream** and **downstream** to describe the position of a piece of middleware relative to others in a chain. A piece of middleware that is said to be *upstream* from another is simply one that came before it in the middleware stack.
+Note: It is very common when talking about middleware to use the terms **upstream** and **downstream** to describe the position of a piece of middleware relative to others in the stack. A piece of middleware that is said to be *upstream* from another is simply one that was called before it.
 
 ### Using Middleware
 
-mach comes bundled with lots of different middleware to accomplish many common tasks when building HTTP servers including [session management](Session Management), content negotiation, multipart handling, and more. You use middleware in mach by putting it into a `mach.stack`.
+mach comes bundled with lots of different middleware to accomplish many common tasks when building HTTP servers including [session management](Session Management), content negotiation, [multipart handling](Request-Handling#advanced-multipart-handling), and much more. You use middleware in mach by putting it into a `mach.stack`.
 
 ```js
 var stack = mach.stack();
@@ -61,9 +61,9 @@ stack.run(function (request) {
 mach.serve(stack);
 ```
 
-Using a `mach.stack` makes it easy to see where middleware sit in the "middleware stack" and in what order they are called. In the example above the request will go through each middleware in order from `mach.gzip` to `mach.session` before being passed to the app specified in the call to `stack.run`.
+Using a `mach.stack` makes it easy to see where middleware sit in the stack and in what order they are called. In the example above the request will go through each middleware in order from `mach.gzip` to `mach.session` before being passed to the app specified in the call to `stack.run`.
 
-It's important to note that **both middleware and apps have the same function signature and return type**. This allows them to be composed together without regard for whether a function is technically a middleware or an app. The sole reason for using two different terms to describe them in the first place is to have a way to describe an app that is responsible for calling another app (i.e. a middleware) versus one that does not.
+It's important to note that **both middleware and apps have the same function signature and return type**. This allows them to be composed together without regard for whether a function is technically a middleware or an app. For example, notice in the example above how the `mach.stack` instance is passed straight to `mach.serve`, which takes an app as its first argument. You're able to do this because **middleware are apps**. The sole reason for using two different terms to describe them in the first place is to have a way to describe an app that is responsible for calling another app (i.e. a middleware) versus one that does not.
 
 ### Writing Middleware
 
