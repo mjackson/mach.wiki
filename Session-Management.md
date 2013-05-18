@@ -80,14 +80,20 @@ Each storage strategy has pros and cons and each may be useful in a certain scen
 
 `mach.session.MemoryStore` is the fastest store because it stores session data in the memory of the same process as the server. The only piece of data that is stored in the session cookie is an id that is used to retrieve the session when a new request is received, so the cookie size is always very small which reduces latency. It's also the least useful because it isn't able to scale beyond a single process. It can, however, be useful in development and testing scenarios.
 
-`mach.session.CookieStore` stores session data *in the actual session cookie*. For this reason **you must use a session secret** when using this store. Otherwise, there will be no way to verify that the client has not tampered with the session when the cookie comes back. To set the session secret, simply use the `secret` option to `mach.session` (as shown in the first example on this page) or pass that option directly to the store constructor.
+`mach.session.CookieStore` stores session data *in the actual session cookie* (see the note below about security when using this store). This allows this store to scale very well because cookies are sent from the client on every request so the server doesn't actually need to keep session data around. It also has pretty good performance because it only needs to deserialize data from the session cookie instead of retrieving it from a database. However, you are limited to storing 4k of data in a single cookie which could be a problem if you have a lot of session data. Also, sending cookies with every request [introduces some additional latency](http://yuiblog.com/blog/2007/03/01/performance-research-part-3/) which could also be a significant problem with large sessions.
+
+`mach.session.RedisStore` uses [Redis](http://redis.io) to store session data. Like `mach.session.MemoryStore`, this store keeps request latency down by storing only a session id in the cookie. It then uses this id to retrieve the actual session data from Redis when a new request is received. Overall, this strategy makes good tradeoffs and is recommended for most production scenarios, especially if you're already using Redis elsewhere in your stack.
+
+### Securing the Cookie Store
+
+When using `mach.session.CookieStore` (the default) to store session data, it is very important to use a means of verifying that the client has not tampered with the cookie between requests. Otherwise your server is vulnerable to attacks that could be possible by a carefully crafted cookie.
+
+For this reason **you must use a session secret** when using this store. Otherwise, there will be no way to verify that the client has not tampered with the session when the cookie comes back. To set the session secret, simply use the `secret` option to `mach.session` (as shown in the first example on this page) or pass that option directly to the store constructor.
 
 ```js
 var store = new mach.session.CookieStore({
-  secret: 'my session secret'
+  secret: 'a18ee67cba5dedd18188a093d537d38e0d443172da87e91eecc57ea0fdc60372'
 });
 ```
 
-The cookie store scales very well because cookies are sent from the client on every request so the server doesn't actually need to keep session data around. It also has pretty good performance because it only needs to deserialize data from the session cookie instead of retrieving it from a database. However, you are limited to storing 4k of data in a single cookie which could be a problem if you have a lot of session data. Also, sending cookies with every request [introduces some additional latency](http://yuiblog.com/blog/2007/03/01/performance-research-part-3/) which could also be a significant problem with large sessions.
-
-`mach.session.RedisStore` uses [Redis](http://redis.io) to store session data. Like `mach.session.MemoryStore`, this store keeps request latency down by storing only a session id in the cookie. It then uses this id to retrieve the actual session data from Redis when a new request is received. Overall, this strategy makes good tradeoffs and is recommended for most production scenarios, especially if you're already using Redis elsewhere in your stack.
+For best security, this value should be a cryptographically secure random value (hint: use node's [crypto](http://nodejs.org/api/crypto.html) module to generate a random hex value). The same value should be used whenever you restart your server, so you may want to keep it in an environment variable. When this value changes, all sessions that were created using the previous value are immediately invalid.
