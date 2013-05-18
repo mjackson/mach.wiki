@@ -88,3 +88,5 @@ function app(request) {
 ```
 
 In cases where mach does need to "catch" errors it simply issues a `500 Internal Server Error` response and logs the error to the request's error stream. Obviously this shouldn't be acceptable normal operation for your server. This is just to demonstrate that at least we're able to prevent the entire process from crashing when errors are thrown from arbitrarily deep nested asynchronous operations.
+
+For more info about composing applications together to handle more complex tasks, check out the section on [middleware](Middleware).
