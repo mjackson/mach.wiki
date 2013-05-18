@@ -5,4 +5,5 @@ If you're just getting started with mach, check out the [Introduction](wiki/Intr
 When you're done, you may want to browse the following topics:
 
 - [Middleware](wiki/Middleware)
+- [Request Handling](wiki/Request-Handling)
 - [Session Management](wiki/Session-Management)
