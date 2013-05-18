@@ -1,6 +1,6 @@
 mach supports simple HTTP session management with several alternatives for storing session data. In order to use sessions in your app, use the `mach.session` [middleware](Middleware). When you do, the request object will have a `session` property that references a plain object of data stored in the session. Every subsequent request that uses that session shares the same data.
 
-For example, every the app below uses the `counter` session property to keep track of the number of requests that have been made in a session.
+For example, the app below uses the `counter` session property to keep track of the number of requests that have been made in a session.
 
 ```js
 var app = mach.stack();
@@ -24,17 +24,35 @@ app.run(function (request) {
 mach.serve(app);
 ```
 
+On every request to this app the `counter` session variable is incremented by 1. Using this technique mach applications can persist data across multiple requests from the same client.
+
 Note: The `session` object is serialized using `JSON.stringify` and deserialized using `JSON.parse`, so keep that in mind when storing properties in the session. Also, mach may use session properties whose names begin with an underscore (e.g. `_id` and `_expiry`), so you should avoid using them.
 
 ### Cookie Configuration
 
-`mach.session` stores a tiny bit of data in a cookie. The following options may be used to configure the cookie:
+`mach.session` persists data between requests by storing a tiny bit of data in an HTTP [cookie](http://en.wikipedia.org/wiki/HTTP_cookie). The following options may be passed to `mach.session` to configure the cookie:
 
   - `name` The name of the cookie
   - `path` The cookie path
   - `domain` The cookie domain
   - `secure` Set true to only send the cookie over HTTPS
   - `httpOnly` Set false to enable access to the session cookie using JavaScript on the client
+
+For example, the following app will only persist sessions over HTTPS:
+
+```js
+var stack = mach.stack();
+
+stack.use(mach.session, {
+  secure: true
+});
+
+stack.run(function (request) {
+  // ...
+});
+
+mach.serve(stack);
+```
 
 ### Session Storage
 
