@@ -13,7 +13,7 @@ function (request) {
 }
 ```
 
-In this case the response is the string `"Hello world"`. You can serve this app using `mach.serve`, which takes an app as its first argument and any server options as the second. In this case, we use the number `3000` to designate the TCP port we want to bind to.
+This app takes one argument, the request, and returns the string `"Hello world"` as the response. You can serve this app using `mach.serve`, which takes an app as its first argument and any server options as the second. In this case, we use the number `3000` to designate the TCP port we want to bind to.
 
 ```js
 function app(request) {
