@@ -1,4 +1,4 @@
-mach supports simple HTTP session management with several alternatives for storing session data. In order to use sessions in your app, use the `mach.session` middleware. When you do, the request object will have a `session` property that references a plain object of data stored in the session. Every subsequent request that uses that session shares the same data.
+mach supports simple HTTP session management with several alternatives for storing session data. In order to use sessions in your app, use the `mach.session` [middleware](Middleware). When you do, the request object will have a `session` property that references a plain object of data stored in the session. Every subsequent request that uses that session shares the same data.
 
 For example, every the app below uses the `counter` session property to keep track of the number of requests that have been made in a session.
 
