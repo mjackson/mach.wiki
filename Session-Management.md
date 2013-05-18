@@ -58,14 +58,14 @@ mach.serve(stack);
 
 In addition to the cookie options listed above, you can use the `store` option to control how `mach.session` will actually store session data. The value of the `store` option should be an instance of a subclass of `mach.session.Store`. Currently, mach ships with the following session stores:
 
-  - `mach.session.RedisStore` (stores session data in Redis)
-  - `mach.session.CookieStore` (stores session data in HTTP cookies)
-  - `mach.session.MemoryStore` (stores session data in memory)
+  - `mach.session.RedisStore` (stores data in [Redis](http://redis.io))
+  - `mach.session.CookieStore` (stores data in HTTP [cookies](http://en.wikipedia.org/wiki/HTTP_cookie))
+  - `mach.session.MemoryStore` (stores data in memory)
 
-You specify a store to use by using the `store` option.
+You specify a store to use with the `store` option.
 
 ```js
-app.use(mach.session, {
+stack.use(mach.session, {
   store: new mach.session.RedisStore({
     url: 'tcp://localhost:6379'
   })
