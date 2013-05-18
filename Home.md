@@ -4,4 +4,5 @@ If you're just getting started with mach, check out the [Introduction](wiki/Intr
 
 When you're done, feel free to browse the following topics:
 
+- [Middleware](wiki/Middleware)
 - [Session Management](wiki/Session-Management)
