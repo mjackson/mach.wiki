@@ -3,7 +3,7 @@ mach is a fast, [promise](http://promises-aplus.github.io/promises-spec/)-based 
 The basic unit in mach is an *application* (or app for short), which is simply a function with the following requirements:
 
   - It takes one argument, a request
-  - It returns a [response](#responses), or a promise for a response
+  - It returns a [response](Introduction#responses), or a promise for a response
 
 The "hello world" application in mach looks like this:
 
