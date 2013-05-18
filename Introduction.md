@@ -70,6 +70,8 @@ function app(request) {
 }
 ```
 
+### Error Handling
+
 One of the really beautiful things about relying on promises for asynchronous operations is that we get error propagation all the way up the stack. This pattern gives mach the ability to gracefully handle errors that occur at arbitrarily deep places in the asynchronous call sequence. In the following example, if either `getUser` or `getTweetsFor` are rejected or `renderTimeline` throws the error will be handled gracefully by mach.
 
 ```js
