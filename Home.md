@@ -4,4 +4,4 @@ The goal of this wiki is to document every aspect of mach so if you see somethin
 
 We currently have pages on the following topics:
 
-- [Session Management](Session Management)
+- [Session Management](wiki/Session-Management)
