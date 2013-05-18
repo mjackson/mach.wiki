@@ -67,9 +67,9 @@ It's important to note that **both middleware and apps have the same function si
 
 ### Writing Middleware
 
-It should be apparent how to write middleware from the previous `logger` example already given on this page. However, you may have noticed that the `logger` middleware example somehow magically had a reference to the `app` it is supposed to call. This section describes where that variable comes from.
+It should be apparent how to write middleware from the previous `logger` example already given on this page. However, you may have noticed that the `logger` middleware example somehow magically had a reference to the `app` it is supposed to call. But where did it come from?
 
-In practice, middleware functions are defined with their downstream app already in scope. Thus, expanding on the `logger` example, we could write a function that would generate a `logger` when called with the downstream app. A common pattern is to pass additional arguments to this function that serve as configuration options for the middleware.
+In practice, middleware functions are defined with their downstream app already in scope. Thus, expanding on the `logger` example, we could write a function that would generate a `logger` by calling it with the downstream app as its first argument. A common pattern is to pass additional arguments to this function that serve as configuration options for the middleware.
 
 ```js
 function makeLogger(app, outputStream) {
@@ -80,10 +80,17 @@ function makeLogger(app, outputStream) {
 }
 ```
 
-In this example the second argument is configuration for the `logger` middleware and indicates a stream that the logger should write its log messages to.
+In this example the first argument to `makeLogger` is the downstream app and the second argument is a stream that the `logger` should write its log messages to.
 
-When using a `mack.stack` to compose middleware, it builds the call stack by passing the downstream app to each middleware in the stack as the first argument, along with any other arguments that were provided to the call to `stack.use`. Thus, we could use the `makeLogger` function with a `mach.stack` like this:
+When using a `mack.stack` to compose middleware, it builds the call stack by passing the downstream app to each middleware in the stack as the first argument, along with any other arguments that were provided to the call to `stack.use`. Thus, we could use the `makeLogger` function within a `mach.stack` like this:
 
 ```js
+var stack = mach.stack();
+
 stack.use(makeLogger, process.stdout);
+stack.run(app);
+
+mach.serve(stack);
 ```
+
+In this example the `mach.stack` middleware will automatically call the `makeLogger` function with the `app` as the first argument and `process.stdout` as the second.
