@@ -6,21 +6,7 @@ Most web servers include functionality for handling a request based on the path 
 
 You can use the `mach.router` [middleware](Middleware) to designate apps that should run when the request URL matches a given regular expression or string pattern. When the router runs, it sets a `route` property on the request that contains the result of the match from the regular expression on the URL.
 
-```js
-var router = mach.router();
-
-router.get('/say/*/to/*', function (request) {
-  // matches /say/hello/to/world
-  request.route; // { splat: [ 'hello', 'world' ] }
-});
-
-router.get('/users/:user_id', function (request) {
-  var userId = request.route.user_id;
-  // ...
-});
-
-mach.serve(router);
-```
+TODO: Show some examples.
 
 ### Location-based Dispatch
 
