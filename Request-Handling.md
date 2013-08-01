@@ -23,10 +23,10 @@ Some of the most useful properties are:
   - `multipart/form-data` (HTML forms that use `enctype="multipart/form-data"` for doing file uploads)
   - `application/json` (API clients that send JSON)
 
-If you'd like to parse request content for every request you can use the `mach.requestParams` [middleware](Middleware). This middleware automatically parses the query string and content of the request and stores the result in `request.params`.
+If you'd like to parse request content for every request you can use the `mach.params` [middleware](Middleware). This middleware automatically parses the query string and content of the request and stores the result in `request.params`.
 
 ```js
-app.use(mach.requestParams, {
+app.use(mach.params, {
   maxLength: Math.pow(2, 20)
 });
 
@@ -37,7 +37,7 @@ app.run(function (request) {
 
 In this example the request parameters are simply converted to JSON and sent back in the response. The `maxLength` option is used to specify the maximum allowed size of the request content. If this length is exceeded a `413 Request Entity Too Large` is automatically returned to the client. This prevents clients from sending massive requests that could possibly hang your server.
 
-Note: The default maximum request content length is 1M. You can change this by setting the value of `mach.Request.maxContentLength`. Also, note that when using `mach.requestParams` the value of `request.params`  is **the union of query string and content data**. That means that if there is a query string parameter that has the same name as a content parameter its value in `request.params` will be the value of the content parameter.
+Note: The default maximum request content length is 1M. You can change this by setting the value of `mach.Request.maxContentLength`. Also, note that when using `mach.params` the value of `request.params`  is **the union of query string and content data**. That means that if there is a query string parameter that has the same name as a content parameter its value in `request.params` will be the value of the content parameter.
 
 ### File Uploads
 
