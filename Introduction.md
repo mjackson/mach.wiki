@@ -70,6 +70,22 @@ function app(request) {
 }
 ```
 
+In the more general case this pattern looks like this:
+
+```js
+function app(request) {
+  return getSomeDataAsync().then(function (result) {
+    return {
+      status: 200,
+      headers: { 'Content-Type': 'text/plain' },
+      content: result
+    };
+  });
+}
+```
+
+Check out [this video](http://www.youtube.com/watch?v=hf1T_AONQJU) if you need a refresher on promises.
+
 ### Error Handling
 
 One of the really beautiful things about relying on promises for asynchronous operations is that we get error propagation all the way up the stack. This pattern gives mach the ability to gracefully handle errors that occur at arbitrarily deep places in the asynchronous call sequence. In the following example, if either `getUser` or `getTweetsFor` are rejected or `renderTimeline` throws the error will be handled gracefully by mach.
