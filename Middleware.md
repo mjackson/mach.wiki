@@ -49,10 +49,10 @@ mach comes bundled with lots of different middleware to accomplish many common t
 ```js
 var stack = mach.stack();
 
-stack.use(mach.gzip);           // Gzip-encode responses
-stack.use(mach.commonLogger);   // Log responses
-stack.use(mach.params);         // Parse request bodies
-stack.use(mach.session);        // Provide HTTP sessions
+stack.use(mach.gzip);      // Gzip-encode responses
+stack.use(mach.logger);    // Log responses
+stack.use(mach.params);    // Parse request bodies
+stack.use(mach.session);   // Provide HTTP sessions
 
 stack.run(function (request) {
   // ...
