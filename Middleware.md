@@ -20,10 +20,10 @@ function middleware(request) {
 }
 ```
 
-Now, because of the way that mach [handles response values](Introduction#responses) we actually use `request.call(app)` instead of `app(request)`, but it basically does the same thing. Because the middleware itself is responsible for calling the app, it can do one (or all) of the following:
+Now, because of the way that mach [handles response values](Introduction#responses) we actually use `request.call(app)` instead of `app(request)`, but it basically does the same thing. Middleware can do any of the following:
 
-  - Modify the request before passing it to the app
-  - Modify the response before returning it
+  - Modify the request before passing it "downstream" to the app
+  - Modify the response before returning it back "upstream"
   - Have some other side effect, such as creating a log entry
 
 For example, a very basic logging middleware in mach might look like this:
@@ -38,7 +38,7 @@ function logger(request) {
 }
 ```
 
-This middleware records the date when it first sees the request and then uses data from the request and the response to create a meaningful log entry after the response is received from the app.
+This middleware records the date when it first sees the request and then uses data from the request and the response to create a meaningful log entry after the response is received from the app. Then it passes the response upstream.
 
 Note: It is very common when talking about middleware to use the terms **upstream** and **downstream** to describe the position of a piece of middleware relative to others in the stack. A piece of middleware that is said to be *upstream* from another is simply one that was called before it.
 
