@@ -6,5 +6,6 @@ You may also want to browse the following topics:
 
 - [Introduction](wiki/Introduction)
 - [Middleware](wiki/Middleware)
+- [Request Dispatch](wiki/Request-Dispatch)
 - [Request Handling](wiki/Request-Handling)
 - [Session Management](wiki/Session-Management)
