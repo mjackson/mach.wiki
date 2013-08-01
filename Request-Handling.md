@@ -26,11 +26,11 @@ Some of the most useful properties are:
 If you'd like to parse request content for every request you can use the `mach.requestParams` [middleware](Middleware). This middleware automatically parses the query string and content of the request and stores the result in `request.params`.
 
 ```js
-stack.use(mach.requestParams, {
+app.use(mach.requestParams, {
   maxLength: Math.pow(2, 20)
 });
 
-stack.run(function (request) {
+app.run(function (request) {
   return JSON.stringify(request.params);
 });
 ```
@@ -60,10 +60,10 @@ For example, the following HTML form:
 would produce something like this when submitted:
 
 ```js
-var stack = mach.stack();
-stack.use(mach.requestParams);
+var app = mach.stack();
+app.use(mach.requestParams);
 
-stack.run(function (request) {
+app.run(function (request) {
   console.log(request.params);
   // {
   //   "the-file": {
@@ -75,7 +75,7 @@ stack.run(function (request) {
   // }
 });
 
-mach.serve(stack);
+mach.serve(app);
 ```
 
 ### Advanced Multipart Handling
