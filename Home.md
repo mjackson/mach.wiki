@@ -2,8 +2,9 @@
 
 If you're just getting started with mach, check out the [Introduction](wiki/Introduction).
 
-When you're done, you may want to browse the following topics:
+You may also want to browse the following topics:
 
+- [Introduction](wiki/Introduction)
 - [Middleware](wiki/Middleware)
 - [Request Handling](wiki/Request-Handling)
 - [Session Management](wiki/Session-Management)
