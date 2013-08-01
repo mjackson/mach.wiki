@@ -41,17 +41,17 @@ Note: The `session` object is serialized using `JSON.stringify` and deserialized
 For example, the following app will only persist sessions over HTTPS:
 
 ```js
-var stack = mach.stack();
+var app = mach.stack();
 
-stack.use(mach.session, {
+app.use(mach.session, {
   secure: true
 });
 
-stack.run(function (request) {
+app.run(function (request) {
   // ...
 });
 
-mach.serve(stack);
+mach.serve(app);
 ```
 
 ### Session Storage
@@ -65,7 +65,7 @@ In addition to the cookie options listed above, you can use the `store` option t
 You specify a store to use with the `store` option.
 
 ```js
-stack.use(mach.session, {
+app.use(mach.session, {
   store: new mach.session.RedisStore({
     url: 'tcp://localhost:6379'
   })
