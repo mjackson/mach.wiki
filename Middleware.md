@@ -51,7 +51,7 @@ var stack = mach.stack();
 
 stack.use(mach.gzip);           // Gzip-encode responses
 stack.use(mach.commonLogger);   // Log responses
-stack.use(mach.requestParams);  // Parse request bodies
+stack.use(mach.params);         // Parse request bodies
 stack.use(mach.session);        // Provide HTTP sessions
 
 stack.run(function (request) {
