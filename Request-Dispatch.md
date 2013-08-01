@@ -13,7 +13,7 @@ app.map('files.example.com', function (app) {
 // Parse all request parameters into request.params. This will not
 // run on requests to the "files" subdomain because the call to "use"
 // is placed *after* the call to "map".
-app.use(mach.requestParams);
+app.use(mach.params);
 
 // This route handles requests for "GET /".
 app.get('/', function (request) {
