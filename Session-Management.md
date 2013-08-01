@@ -91,9 +91,17 @@ When using `mach.session.CookieStore` (the default) to store session data, it is
 For this reason **you must use a session secret** when using this store. Otherwise, there will be no way to verify that the client has not tampered with the session when the cookie comes back. To set the session secret, simply use the `secret` option to `mach.session` (as shown in the first example on this page) or pass that option directly to the store constructor.
 
 ```js
-var store = new mach.session.CookieStore({
-  secret: 'a18ee67cba5dedd18188a093d537d38e0d443172da87e91eecc57ea0fdc60372'
+app.use(mach.session, {
+  store: new mach.session.CookieStore({
+    secret: 'a18ee67cba5dedd18188a093d537d38e0d443172da87e91eecc57ea0fdc60372'
+  })
 });
 ```
 
-For best security, this value should be a cryptographically secure random value (hint: use node's [crypto](http://nodejs.org/api/crypto.html) module to generate a random hex value). The same value should be used whenever you restart your server, so you may want to keep it in an environment variable. When this value changes, all sessions that were created using the previous value are immediately invalid.
+For best security, this value should be a cryptographically secure random value. You can use node's [crypto](http://nodejs.org/api/crypto.html) module to generate a random hex value easily.
+
+```js
+require('crypto').randomBytes(32).toString('hex');
+```
+
+The same value should be used whenever you restart your server, so you may want to keep it in an environment variable. When this value changes, all sessions that were created using the previous value are immediately invalid.
