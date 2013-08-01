@@ -2,7 +2,7 @@
 
 If you're just getting started with mach, check out the [Introduction](wiki/Introduction).
 
-You may also want to browse the following topics:
+You may also want to read:
 
 - [Introduction](wiki/Introduction)
 - [Middleware](wiki/Middleware)
