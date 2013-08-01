@@ -43,7 +43,7 @@ Note: The default maximum request content length is 1M. You can change this by s
 
 When a `multipart/form-data` request is received the `request.params` object will contain an object of data for every file that was uploaded. This object contains the following information about the uploaded file:
 
-  - `path` The path to the temporary file on disk. This will be somewhere in `os.tmpDir()`. By default mach uses the prefix `MachUpload-` for all temporary files. Use the `uploadPrefix` option to `mach.requestParams` to configure this.
+  - `path` The path to the temporary file on disk. This will be somewhere in `os.tmpDir()`. By default mach uses the prefix `MachUpload-` for all temporary files. Use the `uploadPrefix` option to `mach.params` to configure this.
   - `name` The original name of the uploaded file.
   - `type` The Content-Type of the file.
   - `size` The size of the file in bytes.
@@ -61,7 +61,7 @@ would produce something like this when submitted:
 
 ```js
 var app = mach.stack();
-app.use(mach.requestParams);
+app.use(mach.params);
 
 app.run(function (request) {
   console.log(request.params);
@@ -80,7 +80,7 @@ mach.serve(app);
 
 ### Advanced Multipart Handling
 
-If you don't want to use `mach.requestParams` to automatically parse request content you can use `request.parseContent(maxLength, uploadPrefix)` to parse it as needed. If you never call this function the request content will simply be discarded and mach will not make any attempt to parse or even buffer it.
+If you don't want to use `mach.params` to automatically parse request content you can use `request.parseContent(maxLength, uploadPrefix)` to parse it as needed. If you never call this function the request content will simply be discarded and mach will not make any attempt to parse or even buffer it.
 
 Note that when using this method for parsing request content you'll need to handle cases where the maximum content length is exceeded yourself. In order to do this, you need to catch instances of `mach.errors.MaxLengthExceededError`.
 
