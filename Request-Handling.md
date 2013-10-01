@@ -101,3 +101,37 @@ function app(request) {
 ### Streaming Uploads
 
 By default mach stores all file uploads on disk in temporary files. You can override this behavior if you'd like and send the contents of a file upload directly to a network file storage like S3. To do so, you need to manually override the request's `handlePart` function. This function receives a `mach.multipart.Part` instance  as the request content is being parsed.
+
+```js
+var when = require('when');
+
+function app(request) {
+  // Override the request's multipart handling function to do custom
+  // handling of the part, which is a mach.multipart.Part object.
+  request.handlePart = function (uploadPrefix, part) {
+    var deferred = when.defer();
+    var info = {};
+
+    part.on('data', function (chunk) {
+      info.size += chunk.length;
+      // Do whatever you want here.
+    });
+
+    part.on('end', function () {
+      deferred.resolve(info);
+    });
+
+    // The return value of this function is used as the value for this
+    // parameter in the request's params hash. Like everything else in
+    // mach, this value may be a promise that resolves to the final value.
+    return deferred.promise;
+  };
+
+  // Call parseContent to actually begin parsing a request's multipart content.
+  // The handlePart function will be called for every part found in the request.
+  // Note: If the request is not encoded as multipart then handlePart isn't called.
+  return request.parseContent().then(function (params) {
+    return JSON.stringify(params);
+  });
+}
+```
