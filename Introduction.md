@@ -1,11 +1,11 @@
-mach is a fast, [promise](http://promises-aplus.github.io/promises-spec/)-based HTTP server for [node.js](http://nodejs.org). It includes a rich set of utilities for creating powerful, full-featured HTTP applications that are easy to reason about while operating in a fully asynchronous and non-blocking environment.
+Mach is a fast, [promise](http://promises-aplus.github.io/promises-spec/)-based HTTP server for [node.js](http://nodejs.org). It includes a rich set of utilities for creating powerful, full-featured HTTP applications that are easy to reason about while operating in a fully asynchronous/non-blocking environment.
 
-The basic unit in mach is an **application** (or app for short), which is simply a function with the following requirements:
+The basic unit in Mach is an **application** (or app for short), which is simply a function with the following requirements:
 
   - It takes one argument, a **[request](Request Handling)**
   - It returns a **[response](Introduction#responses)**, or a promise for a response
 
-The traditional "hello world" application in mach looks like this:
+The "hello world" application in Mach is simply:
 
 ```js
 function (request) {
@@ -25,17 +25,13 @@ require('mach').serve(app, 3000);
 
 ### Requests
 
-The `request` object that you get when an app is called is an instance of `mach.Request`. It contains numerous properties and functions that are useful for obtaining information about the request that you can read about [here](Request Handling).
+When your server receives a new HTTP request, your app is called with a `request` object, which is an instance of `mach.Request`. It contains [numerous properties and functions](Request Handling) that are useful for obtaining information about the request including its method, headers, and content.
 
 ### Responses
 
-An [HTTP message](http://www.w3.org/Protocols/rfc2616/rfc2616-sec4.html#sec4) (request or response) consists of essentially three distinct parts:
+When your application is done handling the request, it must return a response. This value can be anything from a simple [status code](http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html) (e.g. 200, 404) or string (e.g. a rendered template or some JSON) to a full-blown response object that has `status`, `headers`, and `content` properties.
 
-  - A [status code](http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html)
-  - The [headers](http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html)
-  - The [content (or body)](http://www.w3.org/Protocols/rfc2616/rfc2616-sec4.html#sec4.3)
-
-The response value from a mach app may be any one of these values, or some combination of them. For example, all of the following responses are perfectly valid:
+To give you some idea of the flexibility here, all of the following responses are perfectly valid:
 
 ```js
 function app(request) {
@@ -59,10 +55,12 @@ function app(request) {
 }
 ```
 
-In addition to the synchronous style shown above, mach supports fully asynchronous generation of responses through the use of [promises](http://promises-aplus.github.io/promises-spec/). This means that if you need to do some I/O before you can generate the response (e.g. a database call) you can simply return a promise for a response value instead of the actual value. This could look something like this:
+In addition, mach supports fully asynchronous generation of responses through the use of [promises](http://promises-aplus.github.io/promises-spec/). This means that if you need to do some I/O before you can generate the response (e.g. a database call) you can simply return a promise for a response instead of the actual value, e.g.:
 
 ```js
 function app(request) {
+  // This hypothetical query function returns a promise for an object
+  // that contains the first row from an SQL query's result set.
   return query('SELECT * FROM users WHERE username=?', 'mjackson').then(function (user) {
     // Return a welcome message as the response.
     return 'Hello ' + user.name + '!';
@@ -85,6 +83,26 @@ function app(request) {
 ```
 
 Check out [this video](http://www.youtube.com/watch?v=hf1T_AONQJU) if you need a refresher on promises.
+
+### Helpers
+
+Mach also includes several helper methods that make it easy to generate common kinds of responses.
+
+```js
+function app(request) {
+  // For returning HTML.
+  return mach.html('<p>Hello world.</p>');
+
+  // For returning JSON.
+  return mach.json('{"some":"json"}');
+
+  // For redirecting to another URL.
+  return mach.redirect('/another-url');
+
+  // For redirecting back to the calling page.
+  return mach.back(request);
+}
+```
 
 ### Error Handling
 
