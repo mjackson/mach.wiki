@@ -89,9 +89,8 @@ function app(request) {
   return request.parseContent(maxLength).then(function (params) {
     // ...
   }, function (error) {
-    if (error instanceof mach.errors.MaxLengthExceededError) {
+    if (error instanceof mach.errors.MaxLengthExceededError)
       return 413;
-    }
     
     throw error;
   });
