@@ -109,15 +109,15 @@ function app(request) {
   // handling of the part, which is a mach.multipart.Part object.
   request.handlePart = function (part, uploadPrefix) {
     var deferred = RSVP.defer();
-    var info = {};
+    var paramValue = { size: 0 };
 
+    // Do whatever you want here.
     part.on('data', function (chunk) {
-      info.size += chunk.length;
-      // Do whatever you want here.
+      paramValue.size += chunk.length;
     });
 
     part.on('end', function () {
-      deferred.resolve(info);
+      deferred.resolve(paramValue);
     });
 
     // The return value of this function is used as the value for this
