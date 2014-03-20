@@ -5,17 +5,16 @@ For example, the app below uses the `counter` session property to keep track of 
 ```js
 var app = mach.stack();
 
-app.use(mach.session, {
-  // By default mach stores session data in cookies, but this can be changed
-  // easily (see below). This secret value is used to ensure the client has
-  // not tampered with the cookie before sending it back to the server.
-  secret: 'my session secret'
-});
+// Since mach uses HTTP cookies to persist sessions, you must provide
+// a secret value that is used to sign all session cookies. See the section
+// about securing sessions below.
+app.use(mach.session, 'my session secret');
 
 app.run(function (request) {
   var session = request.session;
+  if (!session.counter)
+    session.counter = 0;
 
-  if (!session.counter) session.counter = 0;
   session.counter += 1;
 
   return 200;
@@ -26,7 +25,7 @@ mach.serve(app);
 
 On every request to this app the `counter` session variable is incremented by 1. Using this technique mach applications can persist data across multiple requests from the same client.
 
-Note: The `session` object is serialized using `JSON.stringify` and deserialized using `JSON.parse`, so keep that in mind when storing properties in the session. Also, mach may use session properties whose names begin with an underscore (e.g. `_id` and `_expiry`), so you should avoid using them.
+The `session` object is serialized using `JSON.stringify` and deserialized using `JSON.parse`, so keep that in mind when storing properties in the session. Also, please note that mach may use session properties whose names begin with an underscore (e.g. `_id` and `_expiry`), so you should avoid using them.
 
 ### Cookie Configuration
 
@@ -44,6 +43,7 @@ For example, the following app will only persist sessions over HTTPS:
 var app = mach.stack();
 
 app.use(mach.session, {
+  secret: 'my session secret',
   secure: true
 });
 
@@ -74,9 +74,9 @@ app.use(mach.session, {
 
 The example above stores all sessions in a Redis instance at the given URL. If you don't specify a store `mach.session` uses a new instance of `mach.session.CookieStore` by default.
 
-The session store is the object that is responsible for serializing/deserializing the session object. `mach.session` really just serves as a broker that coordinates between the request and the session store. When a new request is received, `mach.session` retrieves the value of the session cookie and passes it to the session store to retrieve the actual session object, which it stores in the `session` property of the request. On the way back upstream, it uses the session store to serialize the session into an opaque value that it puts back into the session cookie.
+The session store is the object that is responsible for serializing/deserializing the session object. `mach.session` really just serves as a broker that coordinates between the request and the session store. When a new request is received, `mach.session` retrieves the value of the session cookie and passes it to the session store to retrieve the actual session object, which it then stores in the `session` property of the request. On the way back upstream, it uses the session store to serialize the session into an opaque value that it puts back into the session cookie.
 
-Each storage strategy has pros and cons and each may be useful in a certain scenario.
+Each storage strategy has pros and cons and may be useful in certain scenarios.
 
 `mach.session.MemoryStore` stores session data in the memory of the server process. The only piece of data that is stored in the session cookie is an id that is used to retrieve the session when a new request is received, so the cookie size is always very small which reduces latency. It's also the least useful because it isn't able to scale beyond a single process. It can, however, be useful in development and testing scenarios.
 
