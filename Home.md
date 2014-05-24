@@ -8,5 +8,6 @@ You may also want to read:
 - [Middleware](wiki/Middleware)
 - [Request Dispatch](wiki/Request-Dispatch)
 - [Request Handling](wiki/Request-Handling)
+- [Serving Static Files](wiki/Serving-Static-Files)
 - [Session Management](wiki/Session-Management)
 - [Graceful Restarts](wiki/Graceful-Restarts)
