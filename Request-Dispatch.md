@@ -87,15 +87,17 @@ app.get(/\/posts\/(\d+)\/comments/, function (request) {
 You can use `map` to create nested stacks that dispatch requests according to strings that appear at the beginning of a URL. This is useful for "mounting" apps at certain URL prefixes, much the same way as you would mount a disk in a file system.
 
 ```js
-var verifyAdmin = require('./verify-admin'); // A middleware we use to auth admins.
+var verifyAdminMiddleware = require('./verify-admin-middleware'); // A middleware we use to auth admins.
 var adminApp = require('./admin-app'); // An app that shows an admin interface.
 
-app.map('/admin', function (app) {
-  app.use(verifyAdmin);
+var stack = mach.stack();
+
+stack.map('/admin', function (app) {
+  app.use(verifyAdminMiddleware);
   app.run(adminApp);
 });
 
-app.get('/', function (request) {
+stack.get('/', function (request) {
   // ...
 });
 ```
@@ -105,9 +107,21 @@ Mapping can also be used to host more than one domain at the same IP address. Fo
 In mach, you use the `map` method to do the same thing. In the example below, the app routes requests to `www.example.com` to the `www` app and requests to `api.example.com` to the `api` app.
 
 ```js
-var www = require('./www'); // An app that serves requests for the www subdomain.
-var api = require('./api'); // An app that serves API requests.
+var www = require('./wwwApp'); // An app that serves requests for the www subdomain.
+var api = require('./apiApp'); // An app that serves API requests.
 
-app.map('http://www.example.com', www);
-app.map('http://api.example.com', api);
+var mapper = mach.mapper();
+
+mapper.map('http://www.example.com', wwwApp);
+mapper.map('http://api.example.com', apiApp);
 ```
+
+#### Important Caveat about `map`
+
+A design goal of mach is for middleware and apps to have the same interface, so you can compose them at will.  Unfortunately, we aren't quite there yet.
+
+ - `mapper.map(location, app)` mounts the given app at the desired location. 
+
+ - `stack.map(location, callback)` mounts a new substack at the desired location and passes it into the callback you provide.  If you'd like to mount an app in that substack, you must call `substack.run(app)` from within the callback. 
+
+If you simply need to route different requests to different apps, use `mapper`.  If you need more configurability (like additional middleware), use `stack`.  If you'd like to simplify all of this, [submit a PR](https://github.com/mjackson/mach/issues/46).
