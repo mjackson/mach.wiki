@@ -107,8 +107,8 @@ Mapping can also be used to host more than one domain at the same IP address. Fo
 In mach, you use the `map` method to do the same thing. In the example below, the app routes requests to `www.example.com` to the `www` app and requests to `api.example.com` to the `api` app.
 
 ```js
-var www = require('./wwwApp'); // An app that serves requests for the www subdomain.
-var api = require('./apiApp'); // An app that serves API requests.
+var wwwApp = require('./wwwApp'); // An app that serves requests for the www subdomain.
+var apiApp = require('./apiApp'); // An app that serves API requests.
 
 var mapper = mach.mapper();
 
